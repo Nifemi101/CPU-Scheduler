@@ -1,4 +1,5 @@
 #include "scheduler.h"
+#include <algorithm>
 
 void sortByArrival(Process processes[], int size)
 {
@@ -24,3 +25,16 @@ void sortByArrival(Process processes[], int size)
         }
     }
 }
+
+void calculateFCFS(Process processes[], int size)
+{
+    int clock = 0;
+
+    for (int i = 0; i < size; i++)
+    {
+        int startTime = std::max(clock, processes[i].arrivalTime);
+        processes[i].waitingTime = startTime - processes[i].arrivalTime;
+        processes[i].completionTime = startTime + processes[i].burstTime;
+        clock = processes[i].completionTime;
+    }
+}   
