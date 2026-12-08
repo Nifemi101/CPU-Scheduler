@@ -6,4 +6,5 @@ struct Process{
     int burstTime;
     int waitingTime;
     int completionTime;
+    bool completed;
 };

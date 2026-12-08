@@ -1,5 +1,6 @@
 #include "scheduler.h"
 #include <algorithm>
+#include <climits>
 
 void sortByArrival(Process processes[], int size)
 {
@@ -37,4 +38,42 @@ void calculateFCFS(Process processes[], int size)
         processes[i].completionTime = startTime + processes[i].burstTime;
         clock = processes[i].completionTime;
     }
-}   
+}
+
+double averageWaitingTime(Process processes[], int size)
+{
+    double sumWaitingTime = 0;
+    for (int i = 0; i < size; i++)
+    {
+        sumWaitingTime += processes[i].waitingTime;
+    }
+    double averageTime = sumWaitingTime / size;
+
+    return averageTime;
+}
+
+void calculateSJF(Process processes[], int size){
+    int clock = 0;
+    int finishedCount = 0;
+    while(finishedCount < size){
+        int shortestIndex = -1;
+        int shortestBurstTime = INT_MAX;
+
+        for(int i = 0; i < size; i++){
+            if(!processes[i].completed && processes[i].arrivalTime <= clock && processes[i].burstTime < shortestBurstTime){
+                shortestBurstTime = processes[i].burstTime;
+                shortestIndex = i;
+            }
+        }
+
+        if(shortestIndex != -1){
+            processes[shortestIndex].waitingTime = clock - processes[shortestIndex].arrivalTime;
+            clock += processes[shortestIndex].burstTime;
+            processes[shortestIndex].completionTime = clock;
+            processes[shortestIndex].completed = true;
+            finishedCount++;
+        } else {
+            clock++;
+        }
+    }
+};
