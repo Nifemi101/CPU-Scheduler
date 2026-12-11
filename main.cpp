@@ -6,21 +6,22 @@ int main()
 {
 
     Process processes[] = {
-        {1, 10, 5},
-        {2, 0, 3},
-        {3, 2, 1}};
+        {1, 0, 7},
+        {2, 2, 4},
+        {3, 4, 1},
+        {4, 5, 4}};
 
     int size = sizeof(processes) / sizeof(processes[0]);
-
-    sortByArrival(processes, size);
+    calculateFCFS(processes, size);
+    double fcfsAverage = averageWaitingTime(processes, size);
     calculateSJF(processes, size);
-    double avgWaitingTime = averageWaitingTime(processes, size);
+    double sjfAverage = averageWaitingTime(processes, size);
+    calculateRoundRobin(processes, size, 2);
+    double rrAverage = averageWaitingTime(processes, size);
 
-    for (int i = 0; i < size; i++)
-    {
-        std::cout << "Process: " << processes[i].id << ", Arrival Time: " << processes[i].arrivalTime << ", Burst Time: " << processes[i].burstTime << ", Waiting Time: " << processes[i].waitingTime << ", Completion Time: " << processes[i].completionTime << '\n';
-    }
-    std::cout << "Average Waiting Time: " << avgWaitingTime << '\n';
+    std::cout << "FCFS Average Waiting Time: " << fcfsAverage << '\n';
+    std::cout << "SJF Average Waiting Time: " << sjfAverage << '\n';
+    std::cout << "Round Robin Average Waiting Time: " << rrAverage << '\n';
 
     return 0;
 }

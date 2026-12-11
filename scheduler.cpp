@@ -1,6 +1,7 @@
 #include "scheduler.h"
 #include <algorithm>
 #include <climits>
+#include <queue>
 
 void sortByArrival(Process processes[], int size)
 {
@@ -52,28 +53,87 @@ double averageWaitingTime(Process processes[], int size)
     return averageTime;
 }
 
-void calculateSJF(Process processes[], int size){
+void calculateSJF(Process processes[], int size)
+{
     int clock = 0;
     int finishedCount = 0;
-    while(finishedCount < size){
+    while (finishedCount < size)
+    {
         int shortestIndex = -1;
         int shortestBurstTime = INT_MAX;
 
-        for(int i = 0; i < size; i++){
-            if(!processes[i].completed && processes[i].arrivalTime <= clock && processes[i].burstTime < shortestBurstTime){
+        for (int i = 0; i < size; i++)
+        {
+            if (!processes[i].completed && processes[i].arrivalTime <= clock && processes[i].burstTime < shortestBurstTime)
+            {
                 shortestBurstTime = processes[i].burstTime;
                 shortestIndex = i;
             }
         }
 
-        if(shortestIndex != -1){
+        if (shortestIndex != -1)
+        {
             processes[shortestIndex].waitingTime = clock - processes[shortestIndex].arrivalTime;
             clock += processes[shortestIndex].burstTime;
             processes[shortestIndex].completionTime = clock;
             processes[shortestIndex].completed = true;
             finishedCount++;
-        } else {
+        }
+        else
+        {
             clock++;
         }
     }
 };
+
+void calculateRoundRobin(Process processes[], int size, int quantum)
+{
+    std::queue<int> readyQueue;
+    int clock = 0;
+    int nextToArrive = 0;
+    int finishedCount = 0;
+
+    for (int i = 0; i < size; i++)
+    {
+        processes[i].remainingTime = processes[i].burstTime;
+    }
+
+    while (finishedCount < size)
+    {
+        while (nextToArrive < size && processes[nextToArrive].arrivalTime <= clock)
+        {
+            readyQueue.push(nextToArrive);
+            nextToArrive++;
+        }
+
+        if (readyQueue.empty())
+        {
+            clock = processes[nextToArrive].arrivalTime;
+            continue;
+        }
+
+        int current = readyQueue.front();
+        readyQueue.pop();
+
+        int slice = std::min(quantum, processes[current].remainingTime);
+        clock += slice;
+        processes[current].remainingTime -= slice;
+
+        while (nextToArrive < size && processes[nextToArrive].arrivalTime <= clock)
+        {
+            readyQueue.push(nextToArrive);
+            nextToArrive++;
+        }
+
+        if (processes[current].remainingTime > 0)
+        {
+            readyQueue.push(current);
+        }
+        else
+        {
+            processes[current].completionTime = clock;
+            processes[current].waitingTime = clock - processes[current].arrivalTime - processes[current].burstTime;
+            finishedCount++;
+        }
+    }
+}
